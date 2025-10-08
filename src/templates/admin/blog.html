@@ -1,0 +1,151 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <title>Document</title>
+    <style>
+        body {
+            background-color: #343a40;
+            color: white;
+            padding-top: 120px;
+        }
+        .card {
+            background-color: #495057;
+        }
+
+        .admin-block {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        label {
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <a href="/admin">
+                <h3>Back To Admin</h3>
+            </a>
+        </div>
+        <!-- Create Blog Modal -->
+        <div class="modal fade" id="createBlogModal" tabindex="-1" role="dialog" aria-labelledby="createBlogModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createBlogModalLabel">Create New Blog</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="/admin/blog/create" method="POST" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label for="title">Title</label>
+                                <input type="text" class="form-control" id="title" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="content">Content</label>
+                                <textarea class="form-control" id="content" name="content" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="title AZ">Title (AZ)</label>
+                                <input type="text" class="form-control" name="title_az">
+                            </div>
+                            <div class="form-group">
+                                <label for="content_az">Content (AZ)</label>
+                                <textarea class="form-control" id="content_az" name="content_az"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="image">Image</label>
+                                <input type="file" class="form-control-file" id="image" name="image" required>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Create</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Button to trigger Create Blog Modal -->
+        <div class="text-center mb-3">
+            <button type="button" class="btn btn-success" data-toggle="modal" data-target="#createBlogModal">
+                Create New Blog
+            </button>
+        </div>
+
+        {% for article in articles %}
+        <div class="card mb-3">
+            <div class="card-body" style="text-align: center;">
+                <img src="/admin/uploads/{{ article.img_url }}" class="card-img-top" alt="{{ article.title }}">
+                <h5 class="card-title mt-5">{{ article.title }}</h5>
+                <p class="card-text">{{ article.content }}</p>
+                <p class="card-text">{{ article.date }}</p>
+                <div style="display: flex; justify-content: center;">
+                    <button type="button" class="btn btn-primary mx-5" data-toggle="modal" data-target="#editModal{{ article.id }}">
+                        Edit
+                    </button>
+                    <form action="/admin/blog/delete/{{ article.id }}" method="post" style="margin-bottom: 0;">
+                        <button type="submit" class="btn btn-danger mx-5">
+                            Delete
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editModal{{ article.id }}" tabindex="-1" role="dialog" aria-labelledby="editModalLabel{{ article.id }}" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editModalLabel{{ article.id }}">Edit Article</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="/admin/blog/update/{{ article.id }}" method="POST">
+                            <div>
+                                <label for="image">Change Image</label>
+                                <input type="file" class="form-control-file" id="image" name="image">
+                            </div>
+                            <div class="form-group">
+                                <label for="title{{ article.id }}">Title</label>
+                                <input type="text" class="form-control" id="title{{ article.id }}" name="title" value="{{ article.title }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="content{{ article.id }}">Content</label>
+                                <textarea class="form-control" id="content{{ article.id }}" name="content">{{ article.content }}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="title{{ article.id }}">Title (AZ)</label>
+                                <input type="text" class="form-control" name="title_az" value="{{ article.title_az }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="content{{ article.id }}">Content (AZ)</label>
+                                <textarea class="form-control" name="content_az">{{ article.content_az }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+    </div>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+</body>
+</html>
